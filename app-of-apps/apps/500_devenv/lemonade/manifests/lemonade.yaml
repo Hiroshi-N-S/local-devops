@@ -68,7 +68,7 @@ spec:
         runAsGroup: 999
       containers:
         - name: lemonade
-          image: ghcr.io/lemonade-sdk/lemonade-server:v2026.50.7
+          image: ghcr.io/lemonade-sdk/lemonade-server:v2026.50.10
           ports:
             - name: http
               containerPort: 13305
