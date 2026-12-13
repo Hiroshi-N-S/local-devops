@@ -66,6 +66,7 @@ spec:
       securityContext:
         runAsUser: 10001
         runAsGroup: 999
+        supplementalGroups: [44, 991]
       containers:
         - name: lemonade
           image: ghcr.io/lemonade-sdk/lemonade-server:v2026.50.10
@@ -82,10 +83,8 @@ spec:
               mountPath: /opt/lemonade/.cache
             - name: kfd-device
               mountPath: /dev/kfd
-              readOnly: true
             - name: dri-device
               mountPath: /dev/dri
-              readOnly: true
       volumes:
         - name: lemonade-config
           persistentVolumeClaim:
