@@ -1,4 +1,54 @@
 ---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: generic-device-plugin
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: generic-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: generic-device-plugin
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: generic-device-plugin
+    spec:
+      priorityClassName: system-node-critical
+      tolerations:
+        - operator: "Exists"
+          effect: "NoExecute"
+        - operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: generic-device-plugin
+          image: squat/generic-device-plugin:latest
+          args:
+            - --device={"name":"amd-gpu","groups":[{"paths":[{"path":"/dev/dri/renderD128"},{"path":"/dev/kfd"}]}]}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 10Mi
+            limits:
+              cpu: 50m
+              memory: 20Mi
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: device-plugin
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: dev
+              mountPath: /dev
+      volumes:
+        - name: device-plugin
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: dev
+          hostPath:
+            path: /dev
+
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -76,15 +126,14 @@ spec:
           env:
             - name: LEMONADE_ALLOWED_ORIGINS
               value: "*"
+          resources:
+            limits:
+              squat.ai/amd-gpu: 1
           volumeMounts:
             - name: lemonade-config
               mountPath: /opt/lemonade/.config
             - name: lemonade-cache
               mountPath: /opt/lemonade/.cache
-            - name: kfd-device
-              mountPath: /dev/kfd
-            - name: dri-device
-              mountPath: /dev/dri
       volumes:
         - name: lemonade-config
           persistentVolumeClaim:
@@ -92,12 +141,6 @@ spec:
         - name: lemonade-cache
           persistentVolumeClaim:
             claimName: lemonade-cache
-        - name: kfd-device
-          hostPath:
-            path: /dev/kfd
-        - name: dri-device
-          hostPath:
-            path: /dev/dri
   volumeClaimTemplates:
     - metadata:
         name: lemonade-config
