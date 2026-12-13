@@ -128,7 +128,7 @@ spec:
               value: "*"
           resources:
             limits:
-              squat.ai/amd-gpu: 1
+              devic.es/amd-gpu: 1
           volumeMounts:
             - name: lemonade-config
               mountPath: /opt/lemonade/.config
