@@ -134,13 +134,6 @@ spec:
               mountPath: /opt/lemonade/.config
             - name: lemonade-cache
               mountPath: /opt/lemonade/.cache
-      volumes:
-        - name: lemonade-config
-          persistentVolumeClaim:
-            claimName: lemonade-config
-        - name: lemonade-cache
-          persistentVolumeClaim:
-            claimName: lemonade-cache
   volumeClaimTemplates:
     - metadata:
         name: lemonade-config
